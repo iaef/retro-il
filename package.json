@@ -4,10 +4,15 @@
   "description": "Constraint-aware intermediate layer for building Pico-8 and C64 games",
   "type": "module",
   "license": "MIT",
+  "bin": {
+    "retro-il": "dist/src/cli/index.js"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && node --test \"dist/tests/*.test.js\"",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "example": "node dist/games/example.js",
+    "build:c64": "node dist/src/cli/index.js build games/example.spec.json --target c64 --out build"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

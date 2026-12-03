@@ -1,0 +1,1 @@
+M1: core model, headless sim, and pattern contracts (C64-first scaffold)
