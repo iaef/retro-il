@@ -19,5 +19,16 @@ node dist/games/example.js   # run the headless example game
 - `src/patterns/` — pattern contracts (registry) and implemented patterns
 - `src/sim/` — headless runner and telemetry
 - `src/description/` — minimal structured game descriptions
-- `games/` — example games used as integration tests
+- `src/backends/c64/` — C64 backend: BASIC V2 tokenizer/PRG builder, memory map, emitter
+- `src/cli/` — `retro-il build <spec.json> --target c64 --out <dir>`
+- `games/` — example games and specs used as integration tests
 - `tests/` — node:test suites
+
+## Building for C64
+
+```sh
+npm run build:c64    # writes build/game.bas + build/game.prg from games/example.spec.json
+```
+
+The emitted `.prg` loads at $0801, keeps sprite data in VIC bank 0 ($2000+),
+and enforces the 8-hardware-sprite limit (see the `sprite-pool` pattern).
