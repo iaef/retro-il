@@ -2,6 +2,7 @@ import { BasicLine, buildPrg, formatListing } from "./basic.js";
 import { MEM, REG, isSafeDataRam, spriteDataAddress, spritePointerValue, spriteDataFitsProgram } from "./memory.js";
 import { BASIC_START } from "./basic.js";
 import type { GameSpec, EntitySpec } from "../../description/spec.js";
+import { sideScrollerBrick } from "./bricks/side-scroller.js";
 
 export interface C64Options {
   border?: number;
@@ -75,13 +76,27 @@ export function emitC64(spec: GameSpec, opts: C64Options = {}): C64Output {
   lines.push({ n: next(), text: `POKE ${REG.SPRITE_ENABLE},${(1 << sprites.length) - 1 || 0}` });
 
   const updateLines: number[] = [];
+  const spriteUpdateLines: number[] = [];
+  let brickUpdateLine = -1;
+  let brickUpdateText: string | undefined;
+  let brickSubLines: { n: number; text: string }[] = [];
+  const usesScroller = (spec.patterns ?? []).includes("side-scroller");
+  if (usesScroller) {
+    const brick = sideScrollerBrick(spec.patternParams?.["side-scroller"] ?? {});
+    for (const t of brick.setupLines) lines.push({ n: next(), text: t });
+    brickUpdateText = brick.updateLine;
+    brickSubLines = brick.subroutineLines;
+    brickUpdateLine = next();
+    updateLines.push(brickUpdateLine);
+  }
   sprites.forEach((s, i) => {
     const base = spriteDataAddress(i);
     lines.push({ n: next(), text: `POKE ${MEM.SPRITE_PTR_BASE + i},${spritePointerValue(i)}` });
     lines.push({ n: next(), text: `POKE ${REG.SPRITE_COLOR_BASE + i},14` });
     lines.push({ n: next(), text: `FOR I=0 TO ${MEM.SPRITE_SIZE - 1}: READ B: POKE ${base + i},B: NEXT I` });
     lines.push({ n: next(), text: `X${i}=${s.x ?? 0}: Y${i}=${s.y ?? 0}` });
-    updateLines.push(next());
+    spriteUpdateLines.push(next());
+    updateLines.push(spriteUpdateLines[i]!);
   });
 
   const dataChunks: number[][] = [];
@@ -99,7 +114,7 @@ export function emitC64(spec: GameSpec, opts: C64Options = {}): C64Output {
   sprites.forEach((s, i) => {
     const vx = (s.vx ?? 0) / 60;
     const vy = (s.vy ?? 0) / 60;
-    const ln = updateLines[i]!;
+    const ln = spriteUpdateLines[i]!;
     lines.push({
       n: ln,
       text:
@@ -109,7 +124,14 @@ export function emitC64(spec: GameSpec, opts: C64Options = {}): C64Output {
         `POKE ${REG.SPRITE_X_BASE + 2 * i},X${i}: POKE ${REG.SPRITE_Y_BASE + 2 * i},Y${i}`,
     });
   });
+  if (brickUpdateText !== undefined) {
+    lines.push({ n: brickUpdateLine, text: brickUpdateText });
+  }
   lines.push({ n: next(), text: `GOTO ${firstUpdate}` });
+  for (const sub of brickSubLines) {
+    if (lines.some((l) => l.n === sub.n)) throw new Error(`c64: line number collision at ${sub.n}`);
+    lines.push(sub);
+  }
   if (sprites.length === 0) warnings.push("c64: no drifter entities; emitted an empty shell");
 
   const prg = buildPrg(lines);

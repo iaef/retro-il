@@ -20,7 +20,9 @@ node dist/games/example.js   # run the headless example game
 - `src/sim/` — headless runner and telemetry
 - `src/description/` — minimal structured game descriptions
 - `src/backends/c64/` — C64 backend: BASIC V2 tokenizer/PRG builder, memory map, emitter
-- `src/cli/` — `retro-il build <spec.json> --target c64 --out <dir>`
+- `src/validate/` — target validation (sprite limits, memory overlap, pattern readiness)
+- `src/cli/` — `retro-il build <spec.json> --target c64 --out <dir>` (runs validation, exits 1 on errors)
+- `knowledge/c64/` — per-brick C64 best-practice notes cited by validation
 - `games/` — example games and specs used as integration tests
 - `tests/` — node:test suites
 

@@ -2,6 +2,11 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { buildC64 } from "../backends/c64/build.js";
+import { validateC64 } from "../validate/c64.js";
+import { formatIssues, hasErrors } from "../validate/validate.js";
+import "../patterns/fixed-loop.js";
+import "../patterns/side-scroller.js";
+import "../patterns/contracts.js";
 import type { GameSpec } from "../description/spec.js";
 
 function usage(): never {
@@ -27,3 +32,11 @@ console.log(`built ${spec.name ?? specPath}`);
 console.log(`  listing: ${result.basPath}`);
 console.log(`  prg:     ${result.prgPath} (${result.prg.length} bytes)`);
 for (const w of result.warnings) console.log(`  warning: ${w}`);
+const issues = validateC64(spec, result.prg.length);
+if (issues.length > 0) {
+  console.log("validation:");
+  console.log(formatIssues(issues).replace(/^/gm, "  "));
+  if (hasErrors(issues)) process.exit(1);
+} else {
+  console.log("validation: ok");
+}

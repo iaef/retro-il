@@ -5,6 +5,7 @@ import { Entity } from "../src/core/entity.js";
 import { listPatterns, getPattern, requireImplemented } from "../src/patterns/pattern.js";
 import { FixedLoop, DEFAULT_STEP } from "../src/patterns/fixed-loop.js";
 import "../src/patterns/fixed-loop.js";
+import "../src/patterns/side-scroller.js";
 import "../src/patterns/contracts.js";
 
 const EXPECTED_PATTERN_IDS = [
@@ -25,13 +26,13 @@ test("full pattern catalog is registered with contracts from day one", () => {
   }
 });
 
-test("fixed-loop is the only implemented pattern initially", () => {
-  const implemented = listPatterns().filter((p) => p.implemented).map((p) => p.id);
-  assert.deepEqual(implemented, ["fixed-loop"]);
+test("implemented patterns are exactly fixed-loop and side-scroller", () => {
+  const implemented = listPatterns().filter((p) => p.implemented).map((p) => p.id).sort();
+  assert.deepEqual(implemented, ["fixed-loop", "side-scroller"]);
 });
 
 test("requireImplemented rejects contract-only patterns", () => {
-  assert.throws(() => requireImplemented("side-scroller"), /not yet implemented/);
+  assert.throws(() => requireImplemented("sprite-pool"), /not yet implemented/);
   assert.equal(requireImplemented("fixed-loop").id, "fixed-loop");
 });
 

@@ -9,11 +9,6 @@ function stub(id: string, description: string): PatternDef {
   };
 }
 
-export const sideScrollerPattern = stub(
-  "side-scroller",
-  "Smooth hardware scrolling with camera follow and wrap/clip modes. C64 brick: $D011/$D016 fine scroll + VIC banking.",
-);
-
 export const spritePoolPattern = stub(
   "sprite-pool",
   "Hardware sprite pool with automatic multiplexing beyond 8 concurrent sprites.",
@@ -34,7 +29,6 @@ export const musicPlayerPattern = stub(
   "Three-voice SID sequencer with SFX priority handling.",
 );
 
-registerPattern(sideScrollerPattern);
 registerPattern(spritePoolPattern);
 registerPattern(rasterBarPattern);
 registerPattern(assetBankPattern);

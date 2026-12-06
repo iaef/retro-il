@@ -3,6 +3,7 @@ import { Entity } from "../core/entity.js";
 import { Vec2 } from "../core/vec.js";
 import { getPattern, listPatterns } from "../patterns/pattern.js";
 import "../patterns/fixed-loop.js";
+import "../patterns/side-scroller.js";
 import "../patterns/contracts.js";
 
 export interface EntitySpec {
@@ -16,6 +17,7 @@ export interface EntitySpec {
 export interface GameSpec {
   name: string;
   patterns?: string[];
+  patternParams?: Record<string, Record<string, unknown>>;
   entities?: EntitySpec[];
 }
 
@@ -41,6 +43,7 @@ export function validateSpec(spec: GameSpec): string[] {
   for (const id of spec.patterns ?? []) {
     const def = getPattern(id);
     if (!def) issues.push(`spec: unknown pattern '${id}'`);
+    else if (!def.implemented) issues.push(`spec: pattern '${id}' is not yet implemented`);
   }
   for (const e of spec.entities ?? []) {
     if (!entityFactories[e.kind]) issues.push(`spec: unknown entity kind '${e.kind}'`);
