@@ -22,6 +22,7 @@ node dist/games/example.js   # run the headless example game
 - `src/backends/c64/` — C64 backend: BASIC V2 tokenizer/PRG builder, memory map, emitter
 - `src/validate/` — target validation (sprite limits, memory overlap, pattern readiness)
 - `src/cli/` — `retro-il build <spec.json> --target c64 --out <dir>` (runs validation, exits 1 on errors)
+- `src/backends/c64/asm.ts` + `ml.ts` — 6502 assembler and ML bricks (fast scroller, sprite updater, raster bar)
 - `knowledge/c64/` — per-brick C64 best-practice notes cited by validation
 - `games/` — example games and specs used as integration tests
 - `tests/` — node:test suites
@@ -34,3 +35,7 @@ npm run build:c64    # writes build/game.bas + build/game.prg from games/example
 
 The emitted `.prg` loads at $0801, keeps sprite data in VIC bank 0 ($2000+),
 and enforces the 8-hardware-sprite limit (see the `sprite-pool` pattern).
+
+With `"c64": { "ml": true }` the CLI instead emits a BASIC stub that loads assembled
+6502 ML at $C000 and SYSes into it (`build/game-ml.prg`), using the ML bricks for
+scrolling, sprite updates, and raster bars.

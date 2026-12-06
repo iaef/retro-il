@@ -1,0 +1,13 @@
+{
+  "name": "m4-c64-ml-demo",
+  "patterns": ["fixed-loop", "side-scroller", "raster-bar", "sprite-pool"],
+  "patternParams": {
+    "side-scroller": { "speed": 1, "worldWidth": 320 },
+    "raster-bar": { "line": 50 }
+  },
+  "entities": [
+    { "kind": "drifter", "x": 40, "y": 100, "vx": 60, "vy": 0 },
+    { "kind": "drifter", "x": 200, "y": 140, "vx": -30, "vy": 10 }
+  ],
+  "c64": { "border": 0, "background": 6, "ml": true }
+}

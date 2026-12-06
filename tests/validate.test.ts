@@ -37,7 +37,7 @@ test("program/sprite overlap is an error", () => {
 });
 
 test("unimplemented pattern is an error", () => {
-  const issues = validateC64({ name: "t", patterns: ["sprite-pool"] });
+  const issues = validateC64({ name: "t", patterns: ["asset-bank"] });
   assert.ok(issues.some((i) => i.code === "c64.pattern-unimplemented"));
 });
 

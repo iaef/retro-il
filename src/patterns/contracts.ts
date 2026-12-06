@@ -9,16 +9,6 @@ function stub(id: string, description: string): PatternDef {
   };
 }
 
-export const spritePoolPattern = stub(
-  "sprite-pool",
-  "Hardware sprite pool with automatic multiplexing beyond 8 concurrent sprites.",
-);
-
-export const rasterBarPattern = stub(
-  "raster-bar",
-  "Stable raster-IRQ screen split for fixed HUD/status bars.",
-);
-
 export const assetBankPattern = stub(
   "asset-bank",
   "Loads and places sprite/charset/music assets in safe RAM regions with optional crunching.",
@@ -29,7 +19,5 @@ export const musicPlayerPattern = stub(
   "Three-voice SID sequencer with SFX priority handling.",
 );
 
-registerPattern(spritePoolPattern);
-registerPattern(rasterBarPattern);
 registerPattern(assetBankPattern);
 registerPattern(musicPlayerPattern);

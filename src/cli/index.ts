@@ -2,10 +2,13 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { buildC64 } from "../backends/c64/build.js";
+import { emitC64Ml } from "../backends/c64/emitter-ml.js";
 import { validateC64 } from "../validate/c64.js";
 import { formatIssues, hasErrors } from "../validate/validate.js";
 import "../patterns/fixed-loop.js";
 import "../patterns/side-scroller.js";
+import "../patterns/sprite-pool.js";
+import "../patterns/raster-bar.js";
 import "../patterns/contracts.js";
 import type { GameSpec } from "../description/spec.js";
 
@@ -26,13 +29,25 @@ if (target !== "c64") {
   process.exit(2);
 }
 
-const spec = JSON.parse(readFileSync(specPath, "utf8")) as GameSpec;
-const result = buildC64(spec, outDir);
+const spec = JSON.parse(readFileSync(specPath, "utf8")) as GameSpec & { c64?: { ml?: boolean } };
+const useMl = spec.c64?.ml === true;
+const result = useMl
+  ? (() => { const o = emitC64Ml(spec); return { ...o, basPath: "", prgPath: "" }; })()
+  : buildC64(spec, outDir);
+if (useMl) {
+  const { mkdirSync, writeFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  mkdirSync(outDir, { recursive: true });
+  result.basPath = join(outDir, "game-ml.bas");
+  result.prgPath = join(outDir, "game-ml.prg");
+  writeFileSync(result.basPath, result.listing, "utf8");
+  writeFileSync(result.prgPath, Buffer.from(result.prg));
+}
 console.log(`built ${spec.name ?? specPath}`);
 console.log(`  listing: ${result.basPath}`);
 console.log(`  prg:     ${result.prgPath} (${result.prg.length} bytes)`);
 for (const w of result.warnings) console.log(`  warning: ${w}`);
-const issues = validateC64(spec, result.prg.length);
+const issues = validateC64(spec, result.prg.length, useMl ? (result as { mlBytes?: number }).mlBytes ?? 0 : 0);
 if (issues.length > 0) {
   console.log("validation:");
   console.log(formatIssues(issues).replace(/^/gm, "  "));

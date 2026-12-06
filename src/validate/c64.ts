@@ -1,11 +1,12 @@
 import { Issue } from "./validate.js";
 import { MEM, spriteDataFitsProgram } from "../backends/c64/memory.js";
+import { ML_MAX_SIZE } from "../backends/c64/ml.js";
 import { getPattern } from "../patterns/pattern.js";
 import type { GameSpec } from "../description/spec.js";
 
 const MAX_BASIC_SCROLL_SPEED = 4;
 
-export function validateC64(spec: GameSpec, prgLength = 0): Issue[] {
+export function validateC64(spec: GameSpec, prgLength = 0, mlBytes = 0): Issue[] {
   const issues: Issue[] = [];
   const sprites = (spec.entities ?? []).filter((e) => e.kind === "drifter");
 
@@ -36,6 +37,15 @@ export function validateC64(spec: GameSpec, prgLength = 0): Issue[] {
         message: `pattern '${id}' has a contract but no C64 brick yet; it cannot be emitted`,
       });
     }
+  }
+
+  if (mlBytes > ML_MAX_SIZE) {
+    issues.push({
+      level: "error",
+      code: "c64.ml-overflow",
+      message: `ML blob ${mlBytes} bytes exceeds $C000-$CFFF (${ML_MAX_SIZE} bytes)`,
+      citation: "knowledge/c64/memory.md",
+    });
   }
 
   const scrollSpeed = spec.patternParams?.["side-scroller"]?.speed;

@@ -6,6 +6,8 @@ import { listPatterns, getPattern, requireImplemented } from "../src/patterns/pa
 import { FixedLoop, DEFAULT_STEP } from "../src/patterns/fixed-loop.js";
 import "../src/patterns/fixed-loop.js";
 import "../src/patterns/side-scroller.js";
+import "../src/patterns/sprite-pool.js";
+import "../src/patterns/raster-bar.js";
 import "../src/patterns/contracts.js";
 
 const EXPECTED_PATTERN_IDS = [
@@ -26,13 +28,13 @@ test("full pattern catalog is registered with contracts from day one", () => {
   }
 });
 
-test("implemented patterns are exactly fixed-loop and side-scroller", () => {
+test("implemented patterns are fixed-loop, side-scroller, sprite-pool, raster-bar", () => {
   const implemented = listPatterns().filter((p) => p.implemented).map((p) => p.id).sort();
-  assert.deepEqual(implemented, ["fixed-loop", "side-scroller"]);
+  assert.deepEqual(implemented, ["fixed-loop", "raster-bar", "side-scroller", "sprite-pool"]);
 });
 
 test("requireImplemented rejects contract-only patterns", () => {
-  assert.throws(() => requireImplemented("sprite-pool"), /not yet implemented/);
+  assert.throws(() => requireImplemented("asset-bank"), /not yet implemented/);
   assert.equal(requireImplemented("fixed-loop").id, "fixed-loop");
 });
 

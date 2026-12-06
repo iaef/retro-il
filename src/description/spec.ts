@@ -4,6 +4,8 @@ import { Vec2 } from "../core/vec.js";
 import { getPattern, listPatterns } from "../patterns/pattern.js";
 import "../patterns/fixed-loop.js";
 import "../patterns/side-scroller.js";
+import "../patterns/sprite-pool.js";
+import "../patterns/raster-bar.js";
 import "../patterns/contracts.js";
 
 export interface EntitySpec {
