@@ -23,14 +23,17 @@ node dist/games/example.js   # run the headless example game
 - `src/validate/` — target validation (sprite limits, memory overlap, pattern readiness)
 - `src/cli/` — `retro-il build <spec.json> --target c64 --out <dir>` (runs validation, exits 1 on errors)
 - `src/backends/c64/asm.ts` + `ml.ts` — 6502 assembler and ML bricks (fast scroller, sprite updater, raster bar)
+- `src/backends/pico8/` — Pico-8 backend: `.p8` cartridge emitter + validation
 - `knowledge/c64/` — per-brick C64 best-practice notes cited by validation
+- `docs/api.md` — agent-facing API and pattern contracts
 - `games/` — example games and specs used as integration tests
 - `tests/` — node:test suites
 
 ## Building for C64
 
 ```sh
-npm run build:c64    # writes build/game.bas + build/game.prg from games/example.spec.json
+npm run build:c64     # C64 BASIC: build/game.bas + build/game.prg
+npm run build:pico8   # Pico-8:  build-p8/game.p8
 ```
 
 The emitted `.prg` loads at $0801, keeps sprite data in VIC bank 0 ($2000+),

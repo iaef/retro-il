@@ -12,7 +12,8 @@
     "test": "npm run build && node --test \"dist/tests/*.test.js\"",
     "clean": "rm -rf dist",
     "example": "node dist/games/example.js",
-    "build:c64": "node dist/src/cli/index.js build games/example.spec.json --target c64 --out build"
+    "build:c64": "node dist/src/cli/index.js build games/example.spec.json --target c64 --out build",
+    "build:pico8": "node dist/src/cli/index.js build games/example-pico8.spec.json --target pico8 --out build-p8"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

@@ -1,0 +1,9 @@
+{
+  "name": "m5-pico8-demo",
+  "patterns": ["fixed-loop", "side-scroller"],
+  "patternParams": { "side-scroller": { "speed": 1, "worldWidth": 128 } },
+  "entities": [
+    { "kind": "drifter", "x": 10, "y": 60, "vx": 60, "vy": 0 },
+    { "kind": "drifter", "x": 90, "y": 20, "vx": -30, "vy": 10 }
+  ]
+}
